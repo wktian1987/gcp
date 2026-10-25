@@ -220,7 +220,7 @@ export function NumberToSameDecimals(num1, num0 = 0) {
  */
 export function MinABSnumber(n1, n2) {
     if (!isStrictNumber(n1) || !isStrictNumber(n2)) {return false}
-    return  Math.abs(c1) > Math.abs(c2) ? c2 : c1 ;
+    return  Math.abs(n1) <= Math.abs(n2) ? n1 : n2 ;
 }
 
 export function ToStrictNumBoolStr(val, notAvailableValueTo) {

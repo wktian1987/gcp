@@ -1,7 +1,9 @@
-# TradingBot 
+# TradingBot
 
 Google Sheets
 
-Telegram 
+Telegram
 
 Gmail/Email
+
+test wkLaptop
