@@ -905,6 +905,11 @@ export const TradeBot = {
         const allPosition               = this.getThisTvMainData('allPosition')                 ;
         const avgBuyPrice               = this.getThisTvMainData('avgBuyPrice')                 ;
         const netProfit                 = this.getThisTvMainData('netProfit')                   ;
+
+        const stopRate4F                = this.getThisTvMainData('stopRate4F')                  ;
+        const stopRate4C                = this.getThisTvMainData('stopRate4C')                  ;
+        const notStop4F                 = this.getThisTvMainData('notStop4F')                   ;
+        const notStop4C                 = this.getThisTvMainData('notStop4C')                   ;
        
         this.tradeOption_withWave  =  StrategyOption === TV_StrategyOption.onlyWave || StrategyOption === TV_StrategyOption.bothWaveGrid  ;
         this.tradeOption_withGrid  =  StrategyOption === TV_StrategyOption.onlyGrid || StrategyOption === TV_StrategyOption.bothWaveGrid  ;
@@ -944,11 +949,14 @@ export const TradeBot = {
 
         // 账户状态更新
         this.accStatus = 'Normal';
+        this.toStop    =  false ;
         if (TradingSymbolPrice < this.liquidatePrice                                            ) { this.accStatus = 'liquidated'   }
-        if (TradingSymbolPrice < this.stopPriceC                                                ) { this.accStatus = 'stopC'        }
-        if (TradingSymbolPrice < this.stopPriceF                                                ) { this.accStatus = 'stopF'        }
-        if (TradingSymbolPrice < this.stopPriceC && TradingSymbolPrice < this.stopPriceF        ) { this.accStatus = 'stopCF'       }
-
+        // if (TradingSymbolPrice < this.stopPriceC                                                ) { this.accStatus = 'stopC'        }
+        // if (TradingSymbolPrice < this.stopPriceF                                                ) { this.accStatus = 'stopF'        }
+        // if (TradingSymbolPrice < this.stopPriceC && TradingSymbolPrice < this.stopPriceF        ) { this.accStatus = 'stopCF'       }
+        if (this.allCoin < (1 + stopRate4C) * this.hghestCoin && (1 + notStop4F) * this.hghestFund)  { this.accStatus = 'stopC'  ; this.toStop = true ;}
+        if (this.allFund < (1 + stopRate4F) * this.hghestFund && (1 + notStop4C) * this.hghestCoin)  { this.accStatus = 'stopF'  ; this.toStop = true ;}
+        if (this.allCoin < (1 + stopRate4C) * this.hghestCoin && (1 + stopRate4F) * this.hghestFund) { this.accStatus = 'stopCF' ; this.toStop = true ;}
         ///////////////////////////////////////////////////////////////////////////
         ///////////////////////////////////////////////////////////////////////////
 
@@ -1221,22 +1229,15 @@ export const TradeBot = {
                 S.ing_orderType = CV.order_T_MKT; 
                 S.ing_reason = 'cut too hgh buy order';
             }
-            // cut due to stopC
-            if (isStrictFalse(toSell) && TradingSymbolPrice < this.stopPriceC) {
+            // cut due to stopPrice
+            if (isStrictFalse(toSell) && this.toStop) {
                 toSell = true;
                 toSellOrderA = uncloseOrdersA2d.find(v => String(v[idx_serial]) === String(hghBuySerialUnclose));
                 S.ing_orderPrice = CV.NA;
                 S.ing_orderType = CV.order_T_MKT; 
-                S.ing_reason = 'cut due to stopC';
+                S.ing_reason = 'cut due to ' + this.accStatus';
             }
-            // cut due to stopF
-            if (isStrictFalse(toSell) && TradingSymbolPrice < this.stopPriceF) {
-                toSell = true;
-                toSellOrderA = uncloseOrdersA2d.find(v => String(v[idx_serial]) === String(hghBuySerialUnclose));
-                S.ing_orderPrice = CV.NA;
-                S.ing_orderType = CV.order_T_MKT; 
-                S.ing_reason = 'cut due to stopF';
-            }
+
             // cut to prevent liquidate
             if (isStrictFalse(toSell) && TradingSymbolPrice < this.cutToPreventLiqPrice) {
                 toSell = true;
