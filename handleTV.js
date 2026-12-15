@@ -1235,7 +1235,7 @@ export const TradeBot = {
                 toSellOrderA = uncloseOrdersA2d.find(v => String(v[idx_serial]) === String(hghBuySerialUnclose));
                 S.ing_orderPrice = CV.NA;
                 S.ing_orderType = CV.order_T_MKT; 
-                S.ing_reason = 'cut due to ' + this.accStatus';
+                S.ing_reason = 'cut due to ' + this.accStatus;
             }
 
             // cut to prevent liquidate
