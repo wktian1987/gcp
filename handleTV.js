@@ -950,13 +950,11 @@ export const TradeBot = {
         // 账户状态更新
         this.accStatus = 'Normal';
         this.toStop    =  false ;
-        if (TradingSymbolPrice < this.liquidatePrice                                            ) { this.accStatus = 'liquidated'   }
-        // if (TradingSymbolPrice < this.stopPriceC                                                ) { this.accStatus = 'stopC'        }
-        // if (TradingSymbolPrice < this.stopPriceF                                                ) { this.accStatus = 'stopF'        }
-        // if (TradingSymbolPrice < this.stopPriceC && TradingSymbolPrice < this.stopPriceF        ) { this.accStatus = 'stopCF'       }
-        if (this.allCoin < (1 + stopRate4C) * this.hghestCoin && (1 + notStop4F) * this.hghestFund)  { this.accStatus = 'stopC'  ; this.toStop = true ;}
-        if (this.allFund < (1 + stopRate4F) * this.hghestFund && (1 + notStop4C) * this.hghestCoin)  { this.accStatus = 'stopF'  ; this.toStop = true ;}
-        if (this.allCoin < (1 + stopRate4C) * this.hghestCoin && (1 + stopRate4F) * this.hghestFund) { this.accStatus = 'stopCF' ; this.toStop = true ;}
+        this.toLiquid  =  false ;
+        if (this.allFund < 0.01 * this.hghestFund             || this.allCoin < 0.01 * this.hghestCoin            ) { this.accStatus = 'liquidated'     ; this.toLiquid = true ; }
+        if (this.allCoin < (1 + stopRate4C) * this.hghestCoin && this.allFund < (1 + notStop4F) * this.hghestFund ) { this.accStatus = 'stopC'          ; this.toStop   = true ; }
+        if (this.allFund < (1 + stopRate4F) * this.hghestFund && this.allCoin < (1 + notStop4C) * this.hghestCoin ) { this.accStatus = 'stopF'          ; this.toStop   = true ; }
+        if (this.allCoin < (1 + stopRate4C) * this.hghestCoin && this.allFund < (1 + stopRate4F) * this.hghestFund) { this.accStatus = 'stopCF'         ; this.toStop   = true ; }
         ///////////////////////////////////////////////////////////////////////////
         ///////////////////////////////////////////////////////////////////////////
 
@@ -1229,7 +1227,7 @@ export const TradeBot = {
                 S.ing_orderType = CV.order_T_MKT; 
                 S.ing_reason = 'cut too hgh buy order';
             }
-            // cut due to stopPrice
+            // cut due to stop Loss
             if (isStrictFalse(toSell) && this.toStop) {
                 toSell = true;
                 toSellOrderA = uncloseOrdersA2d.find(v => String(v[idx_serial]) === String(hghBuySerialUnclose));
@@ -1238,14 +1236,14 @@ export const TradeBot = {
                 S.ing_reason = 'cut due to ' + this.accStatus;
             }
 
-            // cut to prevent liquidate
-            if (isStrictFalse(toSell) && TradingSymbolPrice < this.cutToPreventLiqPrice) {
-                toSell = true;
-                toSellOrderA = uncloseOrdersA2d.find(v => String(v[idx_serial]) === String(hghBuySerialUnclose));
-                S.ing_orderPrice = 0;
-                S.ing_orderType = CV.order_T_MKT; 
-                S.ing_reason = 'cut to prevent liquidate';
-            }
+            // // cut to prevent liquidate
+            // if (isStrictFalse(toSell) && TradingSymbolPrice < this.cutToPreventLiqPrice) {
+            //     toSell = true;
+            //     toSellOrderA = uncloseOrdersA2d.find(v => String(v[idx_serial]) === String(hghBuySerialUnclose));
+            //     S.ing_orderPrice = 0;
+            //     S.ing_orderType = CV.order_T_MKT; 
+            //     S.ing_reason = 'cut to prevent liquidate';
+            // }
 
             if (isStrictFalse(toSell) && this.thereCommandFromGS && isStrictTrue(this.commandData.toSell)) {
                 AddSetMessage(this.alertMessageSet, 'Get toSell signal from GS') ;
