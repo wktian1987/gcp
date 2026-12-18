@@ -1085,9 +1085,10 @@ export const TradeBot = {
             } else { toCheckFundFee = true }
 
             if (isStrictFalse(toCheckFundFee)) {
-                this.newFundFee = 0;
-                this.newAllFundFee = ToStrictNumber(allFundFee, 0);
-                this.lstFundTime = lstFundTime;
+                this.thereNewFundFee    = false;
+                this.newFundFee         = 0;
+                this.newAllFundFee      = ToStrictNumber(allFundFee, 0);
+                this.lstFundTime        = lstFundTime;
                 return true;
             }
 
@@ -1115,12 +1116,12 @@ export const TradeBot = {
             this.freeMargin += fund.fundFee ;
 
             // const newFundHistoryA = tradeHistoryTitleA.map(v => isStrictNumber(fund[v]) ? fund[v] : (fund[v] || CV.NA));
-
             // this.batchUpdateList.push(makeRequestBodyArrayofBatchUpdate_append({ sheetID: this.sheetsID[tradeHistoryRange.split('!')[0]], values: [newFundHistoryA] }));
 
-            this.newFundFee     = fund.fundFee ;
-            this.newAllFundFee  = ToStrictNumber(allFundFee, 0) + fund.fundFee;
-            this.lstFundTime    = timestamp;
+            this.thereNewFundFee    = true ;
+            this.newFundFee         = fund.fundFee ;
+            this.newAllFundFee      = ToStrictNumber(allFundFee, 0) + fund.fundFee;
+            this.lstFundTime        = timestamp;
             AddSetMessage(this.alertMessageSet, `New fund fee: ${fund.fundFee}`)  ;
             this.toSendEmail = true ;
 
