@@ -1084,7 +1084,11 @@ export const TradeBot = {
                 toCheckFundFee = lstRound === thisRound ? false : true;
             } else { toCheckFundFee = true }
 
-            if (isStrictFalse(toCheckFundFee)) { return true } 
+            if (isStrictFalse(toCheckFundFee)) {
+                this.newFundFee = 0;
+                this.newAllFundFee = ToStrictNumber(allFundFee, 0);
+                return true;
+            }
 
             const fund = {}  ;
             fund.orderID          = 'F-' + GetTimeStringWithOffset(8, 28800000 * Math.floor(timestamp / 28800000))  ;
