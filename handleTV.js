@@ -1109,10 +1109,12 @@ export const TradeBot = {
 
             this.freeMargin += fund.fundFee ;
 
-            const newFundHistoryA = tradeHistoryTitleA.map(v => isStrictNumber(fund[v]) ? fund[v] : (fund[v] || CV.NA));
+            // const newFundHistoryA = tradeHistoryTitleA.map(v => isStrictNumber(fund[v]) ? fund[v] : (fund[v] || CV.NA));
 
-            this.batchUpdateList.push(makeRequestBodyArrayofBatchUpdate_append({ sheetID: this.sheetsID[tradeHistoryRange.split('!')[0]], values: [newFundHistoryA] }));
+            // this.batchUpdateList.push(makeRequestBodyArrayofBatchUpdate_append({ sheetID: this.sheetsID[tradeHistoryRange.split('!')[0]], values: [newFundHistoryA] }));
 
+            this.newFundFee     = fund.fundFee ;
+            this.newAllFundFee  = ToStrictNumber(allFundFee, 0) + fund.fundFee;
             AddSetMessage(this.alertMessageSet, `New fund fee: ${fund.fundFee}`)  ;
             this.toSendEmail = true ;
 
