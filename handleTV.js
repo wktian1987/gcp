@@ -1087,6 +1087,7 @@ export const TradeBot = {
             if (isStrictFalse(toCheckFundFee)) {
                 this.newFundFee = 0;
                 this.newAllFundFee = ToStrictNumber(allFundFee, 0);
+                this.lstFundTime = lstFundTime;
                 return true;
             }
 
