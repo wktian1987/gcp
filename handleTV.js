@@ -1119,6 +1119,7 @@ export const TradeBot = {
 
             this.newFundFee     = fund.fundFee ;
             this.newAllFundFee  = ToStrictNumber(allFundFee, 0) + fund.fundFee;
+            this.lstFundTime    = timestamp;
             AddSetMessage(this.alertMessageSet, `New fund fee: ${fund.fundFee}`)  ;
             this.toSendEmail = true ;
 
